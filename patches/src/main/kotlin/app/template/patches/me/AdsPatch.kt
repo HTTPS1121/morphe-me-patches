@@ -11,10 +11,12 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 /*
  * Me shows ads through three paths, so ads are removed in layers:
  *
- * 1. App gates. Two obfuscated static ()Z methods (x9.b / qt9.a in 7.20.6) decide whether the
- *    in-list ad hosts may show an ad: not premium, logged in, and 90 s since launch
+ * 1. App gates (7.20.6 only). Two obfuscated static ()Z methods (x9.b / qt9.a in 7.20.6) decide
+ *    whether the in-list ad hosts may show an ad: not premium, logged in, and 90 s since launch
  *    (PropertiesStorage$Properties.Is90SecondsPassed). They only gate ads, so forcing false
  *    turns ads off without touching premium features. Found by that field reference.
+ *    Me 7.22.5 removed Is90SecondsPassed and rewrote the ad manager, so this layer is
+ *    optional now; layers 2 and 3 carry the removal there.
  * 2. Ad SDK entry points. AppLovin MAX (which mediates Pangle, Mintegral, Moloco, Vungle,
  *    InMobi, DT, Meta) and Google AdMob keep their public API names, so every load/show is
  *    neutered by class + method name. isReady() returns false so the app takes its own
@@ -71,7 +73,9 @@ val hideAdsPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_ME)
 
     execute {
-        // Layer 1: app ad gates.
+        var applied = 0
+
+        // Layer 1: app ad gates (removed in Me 7.22.5, so optional).
         val gateClasses = mutableListOf<String>()
         classDefForEach { classDef ->
             if (!classDef.type.startsWith("L") || classDef.type.startsWith("Lcom/applovin")) return@classDefForEach
@@ -87,22 +91,29 @@ val hideAdsPatch = bytecodePatch(
         gateClasses.forEach { type ->
             mutableClassDefBy(type).methods
                 .filter { it.returnType == "Z" && it.parameterTypes.isEmpty() && it.isStatic() && it.readsField(PROPERTIES, "Is90SecondsPassed") }
-                .forEach { it.addInstructions(0, RETURN_FALSE) }
+                .forEach { it.addInstructions(0, RETURN_FALSE); applied++ }
         }
-        if (gateClasses.isEmpty()) throw IllegalStateException("Me ad gate methods not found")
 
         // Layer 2: ad SDK entry points.
         SDK_METHODS.forEach { (type, names) ->
             mutableClassDefByOrNull(type)?.methods
                 ?.filter { it.name in names && it.implementation != null }
-                ?.forEach { it.neuter() }
+                ?.forEach { it.neuter(); applied++ }
         }
 
         // Layer 3: collapse the shared ad host view.
         mutableClassDefByOrNull("Lcom/nfo/me/android/presentation/views/ads/ViewAdRecyclerPopUp;")?.methods
-            // Only setup(LovinAdTags, int): it has local registers. setTag(LovinAdTags) has none, so
-            // writing v0 there clobbers `this` and the class fails verification.
-            ?.filter { it.returnType == "V" && it.parameterTypes.map { p -> p.toString() } == listOf("Lcom/nfo/me/core_utils/ads/main/LovinAdTags;", "I") }
+            // Only setup(AdTag, int) (LovinAdTags before 7.22.5): it has local registers.
+            // A single-parameter setter has none, so writing v0 there would clobber `this`
+            // and the class would fail verification.
+            ?.filter {
+                it.returnType == "V" && it.parameterTypes.size == 2 &&
+                    it.parameterTypes[0].toString() in setOf(
+                        "Lcom/nfo/me/core_utils/ads/main/AdTag;",
+                        "Lcom/nfo/me/core_utils/ads/main/LovinAdTags;",
+                    ) &&
+                    it.parameterTypes[1].toString() == "I"
+            }
             ?.forEach {
                 it.addInstructions(
                     0,
@@ -112,6 +123,9 @@ val hideAdsPatch = bytecodePatch(
                         return-void
                     """,
                 )
+                applied++
             }
+
+        if (applied == 0) throw IllegalStateException("No ad removal layer matched")
     }
 }

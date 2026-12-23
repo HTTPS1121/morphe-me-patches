@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.2",
+  "version": "1.6.0",
   "patches": [
     {
-      "name": "Disable interstitial ads",
-      "description": "Skips full-screen interstitial ads (including the one on launch). Calls the app's own \"no ad, continue\" callback so navigation is unaffected.",
+      "name": "Remove ads",
+      "description": "Removes all ads: banners, native ads, interstitials, app-open and rewarded ads, in every screen and the caller pop-up. Does not unlock Me Pro features.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [
@@ -17,7 +17,7 @@
           "signatures": null,
           "targets": [
             {
-              "version": "7.17.47",
+              "version": "7.22.5",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
@@ -36,8 +36,8 @@
       "options": []
     },
     {
-      "name": "Hide ads",
-      "description": "Removes all inline banner and native ads (call log, contacts, dialer, caller pop-up, profiles, menu, etc.) by neutering the ad host views.",
+      "name": "Disable pop-ups",
+      "description": "Drops every pop-up queued on the main screen: cloud-backup prompt, caller-ID and Wear promos, \"notify your contacts\", upsells.",
       "default": true,
       "dependencies": [],
       "compatiblePackages": [
@@ -50,7 +50,106 @@
           "signatures": null,
           "targets": [
             {
-              "version": "7.17.47",
+              "version": "7.22.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable permission nags",
+      "description": "Stops the \"Caller ID will not be shown\" notification and the \"permissions are missing\" warnings, so Me runs quietly with only the permissions you chose to grant.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nfo.me.android",
+          "name": "Me",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#00A9E0",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "7.22.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock unknown call summary toggle",
+      "description": "Makes the \"calls from unknown numbers\" call-summary settings toggle work without Me Pro, so you can turn the post-call summary for numbers that are not saved contacts on or off yourself; the choice is respected and does not expire after 7 days, and the paywall banner for this toggle is removed. Call summary for contacts is unchanged and Pro itself is not unlocked.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nfo.me.android",
+          "name": "Me",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#00A9E0",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "7.22.5",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": null,
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Unlock close caller ID after answering",
+      "description": "Makes the \"close caller-ID window after answering\" settings toggle work without Me Pro, so you can turn it on or off yourself; the stored choice is respected. Also removes the Pro paywall popup that appears when tapping locked features. Pro itself is not unlocked, and the bubble/full-close behavior choice is unchanged.",
+      "default": true,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.nfo.me.android",
+          "name": "Me",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#00A9E0",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "7.22.5",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

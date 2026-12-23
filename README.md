@@ -1,86 +1,72 @@
-# 👋🧩 Morphe Patches template
+# Me Patches for Morphe
 
-Template repository for Morphe Patches.
+Patches for the [Me](https://play.google.com/store/apps/details?id=com.nfo.me.android)
+caller-ID app (`com.nfo.me.android`), for use with
+[Morphe](https://morphe.software) Manager / Desktop.
 
-## ❓ About
+Developed and verified against **Me 7.22.5**. Other versions are marked
+experimental (best-effort).
 
-Patches for apps I like.
+## Add the source
 
-TODO: Update this about section with a brief introduction/summary about this repo and what it offers.
+In Morphe Manager, open this link, or add the repository URL under
+**Sources → + → Remote**:
 
-## 🩹 Patches list
+**https://morphe.software/add-source?github=HTTPS1121/morphe-me-patches**
 
-<!-- PATCHES_START EXPANDED -->
+```
+https://github.com/HTTPS1121/morphe-me-patches
+```
 
-<!-- Do not modify this section by hand. The patch list is generated when release.yml creates a new release.
-     
-     If you wish for the patches list to be collapsed, then remove the word 'EXPANDED' from the comment tag above.
+Then:
 
-     If you wish to manually keep this list updated then remove the PATCHES_START and PATCHES_END 
-     comment blocks entirely. -->
+1. Enable **Expert mode** (Settings → Patching) so you can pick patches.
+2. Select **Me**, version **7.22.5**, and provide the original APK/XAPK.
+3. On the patch selection screen, open the **Me Patches** tab and enable
+   the patches you want.
+4. Tap **Patch** and install the result. The patched app is re-signed, so
+   if the original Me is installed you may need to uninstall it first and
+   sign in / grant permissions again.
 
-#### A list of your patches will automatically be shown here after your first patches release is created.
+## Patches
 
-&nbsp;
+| Patch | What it does |
+|---|---|
+| **Remove ads** | Removes all ads: banners, native ads, interstitials, app-open and rewarded ads, in every screen and the caller pop-up. |
+| **Disable pop-ups** | Drops every pop-up queued on the main screen: cloud-backup prompt, caller-ID and Wear promos, "notify your contacts", upsells. |
+| **Disable permission nags** | Stops the "Caller ID will not be shown" notification and the "permissions are missing" warnings. |
+| **Unlock unknown call summary toggle** | Makes the "calls from unknown numbers" call-summary toggle work without Me Pro: turn the post-call summary for unsaved numbers on or off yourself, the choice is respected and does not expire after 7 days, and the paywall banner for this toggle is removed. Summary for contacts is unchanged. |
+| **Unlock close caller ID after answering** | Makes the "close caller-ID window after answering" toggle work without Me Pro, respecting your stored choice, and removes the Pro paywall popup shown when tapping locked features. The bubble/full-close behavior choice is unchanged. |
 
-## 🚀 Get started
+These patches do **not** unlock Me Pro itself or other Pro features.
 
-To start using this template, follow these steps:
+## Building
 
-1. [Setup](https://github.com/MorpheApp/morphe-documentation/blob/main/docs/morphe-development/README.md) your development environment including adding a GitHub PAT as described [here](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/2_1_setup.md#-prepare-the-environment).
-2. [Create a new repository using this template](https://github.com/new?template_name=morphe-patches-template&template_owner=MorpheApp). Select create a new repository, and **enable 'Include all branches'** 
-3. Enable "Allow GitHub Actions to create and approve pull requests" in your repo Settings > Actions > General > Workflow permissions
-4. Update the [build.gradle.kts](patches/build.gradle.kts) file (Specifically, the 
-   [group of the project](patches/build.gradle.kts#L1), and the [About](patches/build.gradle.kts#L6-L11))
-5. Update the [README.md](README.md) file to be specific of your repo, and update the links in the [issue templates](.github/ISSUE_TEMPLATE).
-6. Choose a name for your patches project. Keep in mind you must use a name that does not 
-   imply authorship by the Morphe open source project. If unsure, then simply name these
-   patches after yourself ("UserXYZ Morphe patches"). See the [NOTICE](NOTICE) for details. 
-7. (Optional): Add `patches-bundle.png` to the project if you want a custom icon to show in
-   Morphe Manager instead of your GitHub profile avatar.
+Requires a JDK and a GitHub token with `read:packages` (the Morphe patcher
+is hosted on GitHub Packages):
 
-🎉 You are now ready to start creating patches!
+```sh
+./gradlew buildAndroid        # → patches/build/libs/patches-*.mpp
+./gradlew generatePatchesList # → regenerates patches-list.json
+```
 
-## 🧑‍💻 Usage
+Releases are built by GitHub Actions on push to `main`
+(`.github/workflows/build.yml`), which publishes the `.mpp` and points
+`patches-bundle.json` at it.
 
-To develop and release your Patches using this template:
+## Credits
 
-- Do all development work in the `dev` branch.
-- For local development work build your patches using the gradle task `./gradlew buildAndroid` to generate the mpp file found in `patches/build/libs/patches-*.mpp`. Apply your patches locally using Morphe CLI tool like any other patch bundle.
-- Always use [Semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index) messages for commits. To keep it simple use only 3 commit message types: `feat: Added a new feature`, `fix: Some problem now fixed`, `chore: Random change you do not want in the user facing changelog`
-- Commits of `fix:` and `feat:` will automatically generate new pre-releases and `chore:` will not create a new release.
-- Users can apply your dev branch releases by enabling `pre-release` in Morphe Manager patch sources.
-- When your dev branch is ready and you want a stable release, merge dev branch to main (do not squash, and only merge).
-- **Always use semantic release (release.yml)**. Do not manually upload or creating releases by hand because many files must be updated and release.yml handles everything.
+Fork of [ReemX/morphe-me-patches](https://github.com/ReemX/morphe-me-patches)
+(ad/pop-up/permission patches), updated to Me 7.22.5 with two additional
+toggle patches. Built on the
+[Morphe patches template](https://github.com/MorpheApp/morphe-patches-template).
 
-## 🤓 Tips
-- See the [patcher documentation](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/1_patcher_intro.md)
-  for more examples of creating patches and fingerprints.
-- Do not manually edit any generated files such as: `patches-list.json`, `patches-bundle.json`, `CHANGELOG.md`.
-  These files will be automatically updated in the release action.
-- Do not force push any semantic release commits or you will break the release. To 'redo' the last release then:
-  - Git drop the last dev/main semantic release commit you want to redo.
-  - Delete the release from the release area of this repo and delete the tag   
-  - Make any other changes you wish to do
-  - Force push dev/main branch
-  - A new replacement release will be created by `release.yml`
+## Disclaimer
 
+Not affiliated with Me or Morphe. No patched APK is distributed here — only
+patch source code and the compiled patch bundle; you patch your own copy of
+the app. Use at your own risk.
 
-<!-- The patches end tag is intentionally placed here so the first release will cleanup 
-     this readme of all developer instructions above. -->
-<!-- PATCHES_END -->
+## License
 
-#### How to use these patches
-
-Click here to add these patches to Morphe: https://morphe.software/add-source?github=xyz-user/xyz-patches
-
-Or manually add this repository url as a patch source in Morphe: https://github.com/xyz-user/xyz-patches
-
-### 🛠️ Building
-
-To build UserXYZ Patches,
-you can follow the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation).
-
-## 📜 License
-
-UserXYZ Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+[GNU General Public License v3.0](LICENSE)
