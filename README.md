@@ -37,6 +37,8 @@ Then:
 | **Disable permission nags** | Stops the "Caller ID will not be shown" notification and the "permissions are missing" warnings. |
 | **Unlock unknown call summary toggle** | Makes the "calls from unknown numbers" call-summary toggle work without Me Pro: turn the post-call summary for unsaved numbers on or off yourself, the choice is respected and does not expire after 7 days, and the paywall banner for this toggle is removed. Summary for contacts is unchanged. |
 | **Unlock close caller ID after answering** | Makes the "close caller-ID window after answering" toggle work without Me Pro, respecting your stored choice, and removes the Pro paywall popup shown when tapping locked features. The bubble/full-close behavior choice is unchanged. |
+| **Unlock spam shield** | Makes the Spam Shield (AutoShield) level picker in Settings → Block work without Me Pro: pick Off, Confirmed spam only, or Aggressive yourself; the choice is saved and the shield is never auto-disabled for not having Pro. Note the spam verdict comes from Me's server, so blocking depends on the server answering for your account. |
+| **Unlock driving mode** | Makes Driving Mode work without Me Pro: the Settings toggle stays on instead of reverting with a paywall popup, and the Quick Settings tile is available and toggles driving mode instead of opening the Pro screen. Your on/off choice is saved as the app designed. |
 
 These patches do **not** unlock Me Pro itself or other Pro features.
 
@@ -57,8 +59,8 @@ Releases are built by GitHub Actions on push to `main`
 ## Credits
 
 Fork of [ReemX/morphe-me-patches](https://github.com/ReemX/morphe-me-patches)
-(ad/pop-up/permission patches), updated to Me 7.22.5 with two additional
-toggle patches. Built on the
+(ad/pop-up/permission patches), updated to Me 7.22.5 with additional
+toggle/feature patches. Built on the
 [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template).
 
 ## Disclaimer
